@@ -178,18 +178,3 @@ module "event_triggers" {
   rules      = each.value.rules
   tags       = local.tags
 }
-
-### Optional WAF
-#
-module "firewall" {
-  count = var.firewall_configuration != null ? 1 : 0
-
-  source  = "guidion-digital/helper-firewall/aws"
-  version = "0.0.1"
-
-  scope                  = "REGIONAL"
-  application_name       = "${var.application_name}-alb"
-  resource_arn           = aws_lb.this.arn
-  firewall_configuration = var.firewall_configuration
-  tags                   = local.tags
-}

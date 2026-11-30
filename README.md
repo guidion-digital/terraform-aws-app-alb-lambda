@@ -1,6 +1,10 @@
-# ALB + Lambda Application Module (Terrappy)
+Part of the [Terrappy framework](https://github.com/guidion-digital/terrappy).
 
-A [Terrappy](https://github.com/guidion-digital/terrappy) application module that deploys Lambdas behind an Application Load Balancer, internal by default, so an application can be reached from private networks (such as a VPN) without being exposed to the internet. It can also deploy a public ALB. It is the private-network counterpart of [app-apigw-lambda](https://github.com/guidion-digital/terraform-aws-app-apigw-lambda) and follows its conventions: the same `lambdas{}` / `common_lambda_configuration` shape, the same `event_triggers` fields, Lambdas created with `helper-lambda`, certificates with `helper-acm-validation`, WAF with `helper-firewall`, and log forwarding to Grafana.
+---
+
+# ALB + Lambda Application Module
+
+Application module that deploys Lambdas behind an Application Load Balancer. Internal by default, so an application can be reached from private networks (such as a VPN) without being exposed to the internet. It can also deploy a public ALB. It is the private-network counterpart of [app-apigw-lambda](https://github.com/guidion-digital/terraform-aws-app-apigw-lambda) and follows its conventions: the same `lambdas{}` / `common_lambda_configuration` shape, the same `event_triggers` fields, Lambdas created with `helper-lambda`, certificates with `helper-acm-validation`, WAF with `helper-firewall`, and log forwarding to Grafana.
 
 ```
 Private network -> Transit Gateway -> VPC -> ALB (HTTPS, allowed CIDRs only)
@@ -132,23 +136,23 @@ See [examples/test_app](examples/test_app) for a complete, deployable example.
 
 ## Inputs
 
-| Name                          | Description                                                                                                                                                                          |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `application_name`            | Prefix for all resource names. The ALB and target group names are cut to 32 characters                                                                                              |
-| `stage`, `project`            | Tagging                                                                                                                                                                              |
-| `parent_zone`                 | Public zone (in the DNS account) for the records                                                                                                                                    |
-| `main_subdomain`              | Main certificate domain under `parent_zone`. Defaults to `application_name`                                                                                                         |
-| `subdomains`                  | Extra subdomains of `parent_zone`, added to the certificate and pointed at the ALB                                                                                                  |
-| `parent_zone_in_domains`      | Use `parent_zone` itself as the main domain. Default `false`                                                                                                                        |
-| `acm_certificate_arn`         | Use an existing certificate (in the ALB's region) instead of creating one                                                                                                           |
-| `vpc_config`                  | `vpc_id`, `alb_subnet_ids` (at least two AZs), and optionally `lambda_subnet_ids` (default: `alb_subnet_ids`) for Lambdas with `vpc_enabled = true`                                  |
-| `alb_configuration`           | `allowed_cidrs` (`0.0.0.0/0`), `internal` (true), `http_redirect` (true), `ssl_policy` (TLS 1.3/1.2), `idle_timeout`, `deletion_protection`, `drop_invalid_header_fields` (true)                    |
-| `access_logs`                 | `enabled` (true), `bucket` (existing; created if null), `prefix`, `expiration_days` (90), `force_destroy`                                                                            |
-| `firewall_configuration`      | Enables a regional WAF on the ALB. Same shape as app-apigw-lambda. Default `null` (off)                                                                                             |
-| `common_lambda_configuration` | Defaults for all Lambdas. Values on a Lambda win; `environment` is merged with the Lambda's values winning                                                                          |
-| `lambdas`                     | See below                                                                                                                                                                            |
-| `grafana_promtail_lambda_arn` | Forward the Lambdas' logs to Grafana                                                                                                                                                |
-| `log_retention_in_days`       | Retention for the Lambdas' log groups. Default `null` (forever)                                                                                                                     |
+| Name                          | Description                                                                                                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `application_name`            | Prefix for all resource names. The ALB and target group names are cut to 32 characters                                                                                           |
+| `stage`, `project`            | Tagging                                                                                                                                                                          |
+| `parent_zone`                 | Public zone (in the DNS account) for the records                                                                                                                                 |
+| `main_subdomain`              | Main certificate domain under `parent_zone`. Defaults to `application_name`                                                                                                      |
+| `subdomains`                  | Extra subdomains of `parent_zone`, added to the certificate and pointed at the ALB                                                                                               |
+| `parent_zone_in_domains`      | Use `parent_zone` itself as the main domain. Default `false`                                                                                                                     |
+| `acm_certificate_arn`         | Use an existing certificate (in the ALB's region) instead of creating one                                                                                                        |
+| `vpc_config`                  | `vpc_id`, `alb_subnet_ids` (at least two AZs), and optionally `lambda_subnet_ids` (default: `alb_subnet_ids`) for Lambdas with `vpc_enabled = true`                              |
+| `alb_configuration`           | `allowed_cidrs` (`0.0.0.0/0`), `internal` (true), `http_redirect` (true), `ssl_policy` (TLS 1.3/1.2), `idle_timeout`, `deletion_protection`, `drop_invalid_header_fields` (true) |
+| `access_logs`                 | `enabled` (true), `bucket` (existing; created if null), `prefix`, `expiration_days` (90), `force_destroy`                                                                        |
+| `firewall_configuration`      | Enables a regional WAF on the ALB. Same shape as app-apigw-lambda. Default `null` (off)                                                                                          |
+| `common_lambda_configuration` | Defaults for all Lambdas. Values on a Lambda win; `environment` is merged with the Lambda's values winning                                                                       |
+| `lambdas`                     | See below                                                                                                                                                                        |
+| `grafana_promtail_lambda_arn` | Forward the Lambdas' logs to Grafana                                                                                                                                             |
+| `log_retention_in_days`       | Retention for the Lambdas' log groups. Default `null` (forever)                                                                                                                  |
 
 ### `lambdas{}`
 
@@ -156,30 +160,41 @@ The Lambda fields (`source_dir`, `handler`, `runtime`, `role_arn`, `memory_size`
 
 `alb` puts the Lambda behind the ALB:
 
-| Field                         | Description                                                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `priority`                    | Listener rule priority, 1 to 50000, unique across the Lambdas. Lower is evaluated first                             |
-| `path_patterns`               | e.g. `["/api/*"]`                                                                                                   |
-| `host_headers`                | e.g. `["app.example.com"]`                                                                                          |
-| `http_request_methods`        | e.g. `["GET", "POST"]`                                                                                              |
+| Field                         | Description                                                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `priority`                    | Listener rule priority, 1 to 50000, unique across the Lambdas. Lower is evaluated first                          |
+| `path_patterns`               | e.g. `["/api/*"]`                                                                                                |
+| `host_headers`                | e.g. `["app.example.com"]`                                                                                       |
+| `http_request_methods`        | e.g. `["GET", "POST"]`                                                                                           |
 | `multi_value_headers_enabled` | Default `false`. If `true`, the handler must respond with `multiValueHeaders` (needed for several `Set-Cookie`s) |
-| `health_check`                | Off by default, since health checks invoke the Lambda                                                              |
+| `health_check`                | Off by default, since health checks invoke the Lambda                                                            |
 
 Conditions are ANDed, and AWS allows 1 to 5 values in total across them. A response through the ALB is limited to 1 MB, which matters if the frontend is bundled into the Lambda.
 
 `event_triggers` keeps app-apigw-lambda's `sqs_queues` and `cloudwatch` fields, so those can be copied unchanged, and adds the rest. DynamoDB stream triggers (`dynamodb_tables`) are not supported: Terraform silently drops the field if it is passed, so no trigger would be created.
 
-| Field                                | Description                                                                                                                                        |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sqs_queues`                         | Queue names (this account and region) or ARNs                                                                                                      |
+| Field                                | Description                                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sqs_queues`                         | Queue names (this account and region) or ARNs                                                                                                         |
 | `sqs_queue_configuration`            | Per queue: `batch_size` (1), `maximum_batching_window_in_seconds`, `maximum_concurrency` (2 to 1000), `report_batch_item_failures` (false), `enabled` |
-| `cloudwatch.schedule`                | One `rate()` or `cron()` rule, named `<function>-schedule`                                                                                         |
-| `cloudwatch.pattern`                 | One event pattern rule, named `<function>-pattern`                                                                                                 |
-| `cloudwatch.schedules` / `.patterns` | More rules, keyed by name (`<function>-<key>`), each with an optional constant JSON `input`                                                        |
+| `cloudwatch.schedule`                | One `rate()` or `cron()` rule, named `<function>-schedule`                                                                                            |
+| `cloudwatch.pattern`                 | One event pattern rule, named `<function>-pattern`                                                                                                    |
+| `cloudwatch.schedules` / `.patterns` | More rules, keyed by name (`<function>-<key>`), each with an optional constant JSON `input`                                                           |
 
 Queue names must be known at plan time, as they key the event source mappings. Schedules use EventBridge rules (UTC), not EventBridge Scheduler, so no IAM role is needed.
 
 The trigger logic lives in [modules/event_triggers](modules/event_triggers) and is written to be moved into a standalone `helper-lambda-triggers` module.
+
+## Submodules
+
+Two parts are written as self-contained modules, taking only plain inputs, so they can later be published as helpers:
+
+| Submodule                                        | Future helper            | Does                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [modules/alb](modules/alb)                       | `helper-alb`             | The ALB, its security group, the HTTPS listener (404 default) and HTTP redirect, access-logs bucket, optional WAF, and a target group plus listener rule per entry in `targets`. For Lambda targets it also grants that target group invoke permission. `ip` and `instance` targets are supported by the interface but untested |
+| [modules/event_triggers](modules/event_triggers) | `helper-lambda-triggers` | SQS event source mappings and EventBridge rules for one Lambda, each rule with its own permission                                                                                                                                                                                                                               |
+
+This module adds what's specific to Lambdas behind a Guidion domain: the Lambdas themselves (helper-lambda), the certificate (helper-acm-validation), the DNS records, and the mapping from `lambdas{}` to the submodules' inputs.
 
 ## Outputs
 

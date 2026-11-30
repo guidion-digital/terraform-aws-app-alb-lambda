@@ -1,23 +1,23 @@
 output "alb_arn" {
-  value = aws_lb.this.arn
+  value = module.alb.alb_arn
 }
 
 output "alb_dns_name" {
-  value = aws_lb.this.dns_name
+  value = module.alb.alb_dns_name
 }
 
 output "alb_zone_id" {
-  value = aws_lb.this.zone_id
+  value = module.alb.alb_zone_id
 }
 
 output "alb_security_group_id" {
   description = "Security group of the ALB, e.g. to allow it in other security groups"
-  value       = aws_security_group.alb.id
+  value       = module.alb.security_group_id
 }
 
 output "https_listener_arn" {
   description = "For adding listener rules outside this module"
-  value       = aws_lb_listener.https.arn
+  value       = module.alb.https_listener_arn
 }
 
 output "certificate_arn" {
@@ -34,7 +34,7 @@ output "urls" {
 }
 
 output "target_group_arns" {
-  value = { for k, v in aws_lb_target_group.lambdas : k => v.arn }
+  value = module.alb.target_group_arns
 }
 
 output "lambdas" {
@@ -56,9 +56,9 @@ output "event_triggers" {
 }
 
 output "access_logs_bucket" {
-  value = var.access_logs.enabled ? local.access_logs_bucket : null
+  value = module.alb.access_logs_bucket
 }
 
 output "firewall" {
-  value = one(module.firewall)
+  value = module.alb.firewall
 }
