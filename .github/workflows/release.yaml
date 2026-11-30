@@ -16,7 +16,7 @@ jobs:
       contents: read
       pull-requests: write
       actions: read
-    uses: guidion-digital/terrappy/.github/workflows/tfc-test-application-modules-apply-enterprise.yaml@v2
+    uses: guidion-digital/terrappy/.github/workflows/tfc-test-application-modules-apply-enterprise.yaml@v3
     with:
       # environment_name: ${{ github.ref_name }}
       tfc_workspace: TODO-alb-lambda-tfc-workspace # TODO: define in guidion-digital/infrastructure

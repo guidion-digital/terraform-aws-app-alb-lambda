@@ -23,7 +23,7 @@ jobs:
       issues: write
       contents: read
       pull-requests: write
-    uses: guidion-digital/terrappy/.github/workflows/tfc-test-application-modules-plan-and-test-enterprise.yaml@v2
+    uses: guidion-digital/terrappy/.github/workflows/tfc-test-application-modules-plan-and-test-enterprise.yaml@v3
     with:
       tfc_workspace: TODO-alb-lambda-tfc-workspace # TODO: define in guidion-digital/infrastructure
 
