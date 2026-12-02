@@ -40,33 +40,6 @@ provider "aws" {
   }
 }
 
-# Normally created by the infrastructure repo (helper-shared-resources, which uses
-# this same module); here so the example is self-contained. Private subnets only:
-# an internal ALB needs no internet gateway, and Lambda invokes ALB targets through
-# the Lambda service, not over the VPC network
-module "vpc" {
-  source  = "aws-ia/vpc/aws"
-  version = "4.4.4"
-
-  name       = var.application_name
-  cidr_block = var.vpc_cidr
-  az_count   = 2
-
-  subnets = {
-    private = {
-      netmask = 26
-    }
-  }
-}
-
-# Normally created by the infrastructure repo (shared-resources); here so the
-# example is self-contained
-resource "aws_sqs_queue" "jobs" {
-  name                       = "${var.application_name}-jobs"
-  visibility_timeout_seconds = 60
-  sqs_managed_sse_enabled    = true
-}
-
 module "alb_app_x" {
   source = "../../"
 
