@@ -11,9 +11,9 @@ variable "project" {}
 variable "role_arn" {}
 variable "stage" {}
 
-# The existing network (from helper-shared-resources in the infrastructure repo)
-variable "vpc_id" {}
-variable "alb_subnet_ids" { type = list(string) }
+# The example builds its own network (see module.vpc below). In real use it comes
+# from helper-shared-resources in the infrastructure repo
+variable "vpc_cidr" {}
 
 # Networks allowed to reach the ALB (see INFORMATION_FOR_DEPLOY.md, not in git)
 variable "allowed_cidrs" { type = list(string) }
@@ -40,6 +40,25 @@ provider "aws" {
   }
 }
 
+# Normally created by the infrastructure repo (helper-shared-resources, which uses
+# this same module); here so the example is self-contained. Private subnets only:
+# an internal ALB needs no internet gateway, and Lambda invokes ALB targets through
+# the Lambda service, not over the VPC network
+module "vpc" {
+  source  = "aws-ia/vpc/aws"
+  version = "4.4.4"
+
+  name       = var.application_name
+  cidr_block = var.vpc_cidr
+  az_count   = 2
+
+  subnets = {
+    private = {
+      netmask = 26
+    }
+  }
+}
+
 # Normally created by the infrastructure repo (shared-resources); here so the
 # example is self-contained
 resource "aws_sqs_queue" "jobs" {
@@ -63,8 +82,8 @@ module "alb_app_x" {
   subdomains       = ["alt"]
 
   vpc_config = {
-    vpc_id         = var.vpc_id
-    alb_subnet_ids = var.alb_subnet_ids
+    vpc_id         = module.vpc.vpc_attributes.id
+    alb_subnet_ids = [for _, subnet in module.vpc.private_subnet_attributes_by_az : subnet.id]
   }
 
   alb_configuration = {
