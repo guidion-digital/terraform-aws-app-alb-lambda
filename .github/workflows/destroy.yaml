@@ -16,3 +16,5 @@ jobs:
     with:
       environment_name: "acc"
       working_directory: ./examples/test_app
+      tfc_workspace: constr-acc-alb-app-x
+      tfc_deployer_container_version: 0.1.2-tf1.11.4

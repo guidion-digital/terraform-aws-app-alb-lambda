@@ -11,9 +11,10 @@ variable "project" {}
 variable "role_arn" {}
 variable "stage" {}
 
-# The example builds its own network (see module.vpc below). In real use it comes
-# from helper-shared-resources in the infrastructure repo
-variable "vpc_cidr" {}
+# The shared construction acceptance VPC (helper-shared-resources in the infrastructure
+# repo), attached to the Transit Gateway
+variable "vpc_id" {}
+variable "subnet_ids" { type = list(string) }
 
 # Networks allowed to reach the ALB (see INFORMATION_FOR_DEPLOY.md, not in git)
 variable "allowed_cidrs" { type = list(string) }
@@ -55,8 +56,8 @@ module "alb_app_x" {
   subdomains       = ["alt"]
 
   vpc_config = {
-    vpc_id         = module.vpc.vpc_attributes.id
-    alb_subnet_ids = [for _, subnet in module.vpc.private_subnet_attributes_by_az : subnet.id]
+    vpc_id         = var.vpc_id
+    alb_subnet_ids = var.subnet_ids
   }
 
   alb_configuration = {

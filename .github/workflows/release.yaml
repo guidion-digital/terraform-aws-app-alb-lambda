@@ -16,10 +16,11 @@ jobs:
       contents: read
       pull-requests: write
       actions: read
-    uses: guidion-digital/terrappy/.github/workflows/tfc-test-application-modules-apply-enterprise.yaml@v2
+    uses: guidion-digital/terrappy/.github/workflows/tfc-test-application-modules-apply-enterprise.yaml@v3
     with:
       # environment_name: ${{ github.ref_name }}
       tfc_workspace: constr-acc-alb-app-x
+      tfc_deployer_container_version: 0.1.2-tf1.11.4
 
   # Merges acc into master because a non Terraform code change has been made.
   workflow-change:
