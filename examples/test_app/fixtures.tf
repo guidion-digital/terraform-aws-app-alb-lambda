@@ -1,19 +1,6 @@
-# These reousrces are created outside of this repo (by the helper-shared-resources), which uses
-
-module "vpc" {
-  source  = "aws-ia/vpc/aws"
-  version = "4.4.4"
-
-  name       = var.application_name
-  cidr_block = var.vpc_cidr
-  az_count   = 2
-
-  subnets = {
-    private = {
-      netmask = 26
-    }
-  }
-}
+# Resources the example needs that would normally live outside of the application. The
+# network isn't one of them: the VPC comes from helper-shared-resources in the
+# infrastructure repo, which hands vpc_id and subnet_ids to the workspace
 
 resource "aws_sqs_queue" "jobs" {
   name                       = "${var.application_name}-jobs"
