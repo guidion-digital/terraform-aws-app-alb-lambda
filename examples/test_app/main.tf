@@ -11,9 +11,10 @@ variable "project" {}
 variable "role_arn" {}
 variable "stage" {}
 
-# The existing network (from helper-shared-resources in the infrastructure repo)
+# The shared construction acceptance VPC (helper-shared-resources in the infrastructure
+# repo), attached to the Transit Gateway
 variable "vpc_id" {}
-variable "alb_subnet_ids" { type = list(string) }
+variable "subnet_ids" { type = list(string) }
 
 # Networks allowed to reach the ALB (see INFORMATION_FOR_DEPLOY.md, not in git)
 variable "allowed_cidrs" { type = list(string) }
@@ -40,14 +41,6 @@ provider "aws" {
   }
 }
 
-# Normally created by the infrastructure repo (shared-resources); here so the
-# example is self-contained
-resource "aws_sqs_queue" "jobs" {
-  name                       = "${var.application_name}-jobs"
-  visibility_timeout_seconds = 60
-  sqs_managed_sse_enabled    = true
-}
-
 module "alb_app_x" {
   source = "../../"
 
@@ -64,7 +57,7 @@ module "alb_app_x" {
 
   vpc_config = {
     vpc_id         = var.vpc_id
-    alb_subnet_ids = var.alb_subnet_ids
+    alb_subnet_ids = var.subnet_ids
   }
 
   alb_configuration = {
