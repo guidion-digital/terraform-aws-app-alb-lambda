@@ -23,7 +23,7 @@ jobs:
       issues: write
       contents: read
       pull-requests: write
-    uses: guidion-digital/terrappy/.github/workflows/tfc-test-application-modules-plan-and-test-enterprise.yaml@v2
+    uses: guidion-digital/terrappy/.github/workflows/tfc-test-application-modules-plan-and-test-enterprise.yaml@v3
     with:
       tfc_workspace: constr-acc-alb-app-x
       tfc_deployer_container_version: 0.1.2-tf1.11.4

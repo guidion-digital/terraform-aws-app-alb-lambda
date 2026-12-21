@@ -12,7 +12,7 @@ jobs:
       issues: write
       contents: read
       pull-requests: write
-    uses: guidion-digital/terrappy/.github/workflows/tfc-destroy-enterprise.yaml@v2
+    uses: guidion-digital/terrappy/.github/workflows/tfc-destroy-enterprise.yaml@v3
     with:
       environment_name: "acc"
       working_directory: ./examples/test_app
